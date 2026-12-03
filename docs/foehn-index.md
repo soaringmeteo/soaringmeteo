@@ -244,7 +244,7 @@ Only lines with at least one sample within 5 km of the zone's grid are listed.
 - When you click the map, the popup shows the foehn index (0–100, deliberately shown without a percent sign so that it is not read as a probability), parsed from `f` into `DetailedForecast.foehnIndex`.
 - The layer button appears in the overlay menu only when soarWRF is selected (`LayersSelector.tsx`).
 - The raster is shown like the other primary layers: the PNG of the current hour, at the default overlay opacity of 0.35.
-- While the layer is shown, `App.tsx` calls `mapHooks.setSwitzerlandMaskVisible(true)`. `Map.ts` then draws a grey mask over everything outside the Swiss border, between the raster and the flow lines. The border comes from `src/data/switzerland.geojson` and is loaded on first use.
+- While the layer is shown, `App.tsx` calls `mapHooks.setSwitzerlandMaskVisible(true)`. `Map.ts` then draws a grey mask over everything outside the Swiss border, between the raster and the flow lines. The border comes from `src/data/switzerland.geojson` and is loaded on first use. It is the [Geofabrik extract boundary of Switzerland](https://download.geofabrik.de/europe/switzerland/switzerland.geojson) (© OpenStreetMap contributors, ODbL), derived from OSM like the base map, and wrapped in a `FeatureCollection`. To update it, download that file again and wrap its single polygon the same way.
 
 ### 8.2 Flow-line overlay
 
