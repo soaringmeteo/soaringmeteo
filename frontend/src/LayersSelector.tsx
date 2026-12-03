@@ -16,7 +16,7 @@ import {
 import {cloudsRainLayer} from './layers/CloudsRain';
 import {thermalVelocityLayer} from './layers/ThermalVelocity';
 import {cumuliDepthLayer} from './layers/CumuliDepth';
-import {foehnValleySimilarityLayer} from './layers/FoehnValleys';
+import {foehnIndexLayer} from './layers/FoehnIndex';
 import {showDate} from './shared';
 import {Checkbox, Radio, Select} from './styles/Forms';
 import {burgerBorderTopStyle, burgerPaddingStyle} from "./styles/Styles";
@@ -148,20 +148,18 @@ export const LayersSelector = (props: {
     </fieldset>;
 
   const foehnValleysEl =
-    <fieldset style={ fieldsetPaddingStyle }>
-      <legend>
-        <Checkbox
-          label={ m().menuFoehnValleys() }
-          title={ m().menuFoehnValleysLegend() }
-          checked={ props.domain.state.foehnValleysShown }
-          onChange={ (value) => props.domain.showFoehnValleys(value) }
-        />
-      </legend>
-    </fieldset>;
+    <div style={{ ...burgerPaddingStyle, ...burgerBorderTopStyle }}>
+      <Checkbox
+        label={ m().menuFoehnValleys() }
+        title={ m().menuFoehnValleysLegend() }
+        checked={ props.domain.state.foehnValleysShown }
+        onChange={ (value) => props.domain.showFoehnValleys(value) }
+      />
+    </div>;
 
   const cloudsRainEl = setupLayerBtn(cloudsRainLayer, 'primary-layer');
   const cumuliDepthEl = setupLayerBtn(cumuliDepthLayer, 'primary-layer');
-  const foehnValleySimilarityEl = setupLayerBtn(foehnValleySimilarityLayer, 'primary-layer');
+  const foehnIndexEl = setupLayerBtn(foehnIndexLayer, 'primary-layer');
 
   const primaryLayerEl =
     <fieldset style={ fieldsetPaddingStyle }>
@@ -179,7 +177,7 @@ export const LayersSelector = (props: {
       {cloudsRainEl}
       {cumuliDepthEl}
       <Show when={ props.domain.state.model.name === wrfName }>
-        {foehnValleySimilarityEl}
+        {foehnIndexEl}
       </Show>
     </fieldset>;
 

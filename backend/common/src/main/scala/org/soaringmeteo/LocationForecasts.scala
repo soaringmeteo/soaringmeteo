@@ -55,7 +55,7 @@ case class DetailedForecast(
   downwardShortWaveRadiationFlux: Irradiance,
   isothermZero: Option[Length],
   winds: Winds,
-  valleyFoehn: Option[FoehnValleys.Diagnostics]
+  foehnIndex: Option[Int] // Between 0 and 100
 )
 
 object LocationForecasts {
@@ -87,7 +87,7 @@ object LocationForecasts {
             forecast.downwardShortWaveRadiationFlux,
             forecast.isothermZero,
             forecast.winds,
-            forecast.valleyFoehn
+            forecast.foehnIndex
           )
       }
     LocationForecasts(
@@ -230,19 +230,7 @@ object LocationForecasts {
                       )): _*
                     )
                   ).deepMerge(
-                    forecast.valleyFoehn.fold(Json.obj()) { valleyFoehn =>
-                      def permille(value: Double): Json =
-                        if (java.lang.Double.isFinite(value)) Json.fromInt((value * 1000).round.toInt) else Json.Null
-                      Json.obj(
-                        "fv" -> Json.obj(
-                          "s" -> permille(valleyFoehn.similarity),
-                          "i" -> permille(valleyFoehn.index),
-                          "k" -> valleyFoehn.direction.fold(Json.Null)(direction => Json.fromInt(direction.code)),
-                          "id" -> valleyFoehn.valleyId.fold(Json.Null)(Json.fromString),
-                          "d" -> Json.fromInt(valleyFoehn.distanceMeters.round.toInt)
-                        )
-                      )
-                    }
+                    forecast.foehnIndex.fold(Json.obj())(foehnIndex => Json.obj("f" -> Json.fromInt(foehnIndex)))
                     // TODO Irradiance, CIN, snow
                   )
                 }: _*

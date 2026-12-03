@@ -1,6 +1,6 @@
 package org.soaringmeteo
 
-import io.circe.Json
+import io.circe.{Codec, Decoder, Encoder, Json}
 import io.circe.parser.parse
 import org.slf4j.LoggerFactory
 
@@ -15,9 +15,6 @@ import scala.collection.mutable
 object FoehnValleys {
 
   private val logger = LoggerFactory.getLogger(getClass)
-
-  /** Version of the formula, written to `foehn-valleys.json` */
-  val version: String = "0.1"
 
   // --- Tuning
   val corridorKm: Double        = 5.0   // grid cells farther from any flow line get no value
@@ -37,25 +34,22 @@ object FoehnValleys {
   private val zurich = (47.38, 8.57)
 
   /** Direction of the foehn flow carried by a line */
-  sealed trait Direction {
-    def code: Int
-    def json: String
-  }
+  sealed trait Direction
   object Direction {
-    case object South extends Direction {
-      val code: Int = 0
-      val json: String = "south"
-    }
-    case object North extends Direction {
-      val code: Int = 1
-      val json: String = "north"
-    }
-    def fromJson(value: String): Option[Direction] =
-      value match {
-        case "south" => Some(South)
-        case "north" => Some(North)
-        case _       => None
+    case object South extends Direction
+    case object North extends Direction
+
+    val jsonCodec: Codec[Direction] = Codec.from(
+      Decoder.decodeString.emap {
+        case "south" => Right(South)
+        case "north" => Right(North)
+        case other   => Left(s"Invalid foehn direction: $other")
+      },
+      Encoder.encodeString.contramap {
+        case South => "south"
+        case North => "north"
       }
+    )
   }
 
   /** A densified point of a foehn flow line, with the local flow direction */
@@ -72,23 +66,6 @@ object FoehnValleys {
     id: String,
     direction: Direction,
     samples: IndexedSeq[Sample]
-  )
-
-  /**
-   * Foehn similarity at a grid point.
-   *
-   * @param similarity       0–1, wind-speed ramp times direction gate, for the nearest flow line
-   * @param index            `similarity` gated by the cross-Alpine pressure difference
-   * @param direction        Direction of the nearest flow line, if any
-   * @param valleyId         Identifier of the nearest flow line, if any
-   * @param distanceMeters   Distance to the nearest flow line
-   */
-  case class Diagnostics(
-    similarity: Double,
-    index: Double,
-    direction: Option[Direction],
-    valleyId: Option[String],
-    distanceMeters: Double
   )
 
   /** Similarity between the model wind and one foehn flow line at one hour */
@@ -110,7 +87,7 @@ object FoehnValleys {
   private case class GridCell(x: Int, y: Int, latitude: Double, longitude: Double)
 
   /**
-   * Fill `Forecast.valleyFoehn` for every point of every time step, and compute the score
+   * Fill `Forecast.foehnIndex` for every point of every time step, and compute the score
    * of each foehn valley at every time step.
    *
    * @param forecastsByHour Grids indexed by time, x (west → east), and y (north → south)
@@ -152,7 +129,7 @@ object FoehnValleys {
 
     val pressureDifferencesByHour = pressureDifferences(forecastsByHour, lats, lons)
 
-    val forecastsWithSimilarity =
+    val forecastsWithIndex =
       forecastsByHour.zip(pressureDifferencesByHour).map { case (forecasts, pressureDifferences) =>
         ArraySeq.tabulate(width) { x =>
           ArraySeq.tabulate(height) { y =>
@@ -164,13 +141,7 @@ object FoehnValleys {
               case Some(nearest) =>
                 val similarity = similarityAt(forecast, nearest.sample)
                 val index = pressureGatedIndex(similarity, nearest.sample.direction, pressureDifference)
-                forecast.copy(valleyFoehn = Some(Diagnostics(
-                  similarity = similarity,
-                  index = index,
-                  direction = Some(nearest.sample.direction),
-                  valleyId = Some(nearest.sample.valleyId),
-                  distanceMeters = nearest.distanceKm * 1000
-                )))
+                forecast.copy(foehnIndex = Some((index * 100).round.toInt))
             }
           }
         }
@@ -183,7 +154,7 @@ object FoehnValleys {
         }
       }
 
-    Result(forecastsWithSimilarity, valleyScoresByHour)
+    Result(forecastsWithIndex, valleyScoresByHour)
   }
 
   private def scoreValley(
@@ -404,7 +375,7 @@ object FoehnValleys {
       val properties = cursor.downField("properties")
       for {
         id <- properties.get[String]("id").toOption
-        direction <- properties.get[String]("foehn").toOption.flatMap(Direction.fromJson)
+        direction <- properties.get[Direction]("foehn")(Direction.jsonCodec).toOption
         coordinates <- cursor.downField("geometry").downField("coordinates").as[Vector[Vector[Double]]].toOption
         if coordinates.sizeIs >= 2
       } yield Valley(id, direction, densify(id, coordinates, direction))
@@ -474,7 +445,7 @@ object FoehnValleys {
       firstHour.zipWithIndex.map { case (first, i) =>
         Json.obj(
           "id" -> Json.fromString(first.id),
-          "foehn" -> Json.fromString(first.direction.json),
+          "foehn" -> Direction.jsonCodec(first.direction),
           "hours" -> Json.arr(
             scoresByHour.map { hour =>
               val score = hour(i)
@@ -487,7 +458,7 @@ object FoehnValleys {
           )
         )
       }
-    Json.obj("version" -> Json.fromString(version), "valleys" -> Json.arr(valleysJson: _*))
+    Json.obj("valleys" -> Json.arr(valleysJson: _*))
   }
 
   private def permille(value: Double): Json =

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" role="img" aria-label="Wind-speed ramp: factor from 0 to 1 against 10 m wind speed |w| (m/s)">
+<style>
+.box { fill: #ffffff; stroke: #d9e0e7; stroke-width: 1.5; }
+.box-alt { fill: #f1f5f9; stroke: #d9e0e7; stroke-width: 1.5; }
+.box-key { fill: #fdf0ee; stroke: #b42318; stroke-width: 1.5; }
+text { fill: #1f2933; font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+text.small { fill: #5b6875; font-size: 11.5px; }
+text.title { font-weight: 600; }
+.arrow { stroke: #5b6875; stroke-width: 1.6; fill: none; }
+.arrowhead { fill: #5b6875; }
+.lane { fill: none; stroke: #d9e0e7; stroke-dasharray: 4 4; }
+.flowline { fill: none; stroke: #d7261e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+.sample { fill: #d7261e; stroke: #ffffff; stroke-width: 1.5; }
+.sample-tip { fill: #ffffff; stroke: #d7261e; stroke-width: 2.5; }
+.vertex { fill: none; stroke: #1f2933; stroke-width: 1.8; }
+.tangent { stroke: #1f2933; stroke-width: 1.4; }
+.tick-link { stroke: #5b6875; stroke-width: 1; }
+.tangent.thick { stroke-width: 2; }
+.tangent.ghost { stroke: #5b6875; stroke-dasharray: 5 4; }
+.tangent-head { fill: #1f2933; }
+.wind { stroke: #00876a; stroke-width: 2.5; }
+.wind-head { fill: #00876a; }
+.dist { stroke: #5b6875; stroke-width: 1.5; stroke-dasharray: 3 4; }
+.cell { fill: #f1f5f9; stroke: #1f2933; stroke-width: 1.5; }
+.arc { fill: none; stroke: #1f2933; stroke-width: 1.4; }
+.label { font-style: italic; font-weight: 600; font-size: 16px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.scalebar { stroke: #1f2933; stroke-width: 1.5; }
+.seglabel { font-size: 11px; }
+.grid { stroke: #d9e0e7; stroke-width: 1; }
+.axis { stroke: #5b6875; stroke-width: 1; }
+.tick { fill: #5b6875; font-size: 11px; font-variant-numeric: tabular-nums; }
+.cutoff { stroke: #5b6875; stroke-width: 1; stroke-dasharray: 3 3; }
+.curve-line { fill: none; stroke: #2563c9; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.guide { stroke: #5b6875; stroke-width: 1; }
+.dot { fill: #2563c9; stroke: #ffffff; stroke-width: 2; }
+
+</style>
+<rect x="0" y="0" width="320" height="210" fill="#ffffff"/>
+<line x1="42" x2="306" y1="170.0" y2="170.0" class="axis"/>
+<text x="36" y="174.0" text-anchor="end" class="tick">0</text>
+<line x1="42" x2="306" y1="92.0" y2="92.0" class="grid"/>
+<text x="36" y="96.0" text-anchor="end" class="tick">0.5</text>
+<line x1="42" x2="306" y1="14.0" y2="14.0" class="grid"/>
+<text x="36" y="18.0" text-anchor="end" class="tick">1</text>
+<text x="42.0" y="186" text-anchor="middle" class="tick">0</text>
+<text x="94.8" y="186" text-anchor="middle" class="tick">2</text>
+<text x="147.6" y="186" text-anchor="middle" class="tick">4</text>
+<text x="200.4" y="186" text-anchor="middle" class="tick">6</text>
+<text x="253.2" y="186" text-anchor="middle" class="tick">8</text>
+<text x="306.0" y="186" text-anchor="middle" class="tick">10</text>
+<text x="174.0" y="204" text-anchor="middle" class="small">10 m wind speed |w| (m/s)</text>
+<polyline points="42.0,170.0 43.1,170.0 44.2,170.0 45.3,170.0 46.4,170.0 47.5,170.0 48.6,170.0 49.7,170.0 50.8,170.0 51.9,170.0 53.0,170.0 54.1,170.0 55.2,170.0 56.3,170.0 57.4,170.0 58.5,170.0 59.6,170.0 60.7,170.0 61.8,170.0 62.9,170.0 64.0,170.0 65.1,170.0 66.2,170.0 67.3,170.0 68.4,170.0 69.5,170.0 70.6,170.0 71.7,170.0 72.8,170.0 73.9,170.0 75.0,170.0 76.1,170.0 77.2,170.0 78.3,170.0 79.4,170.0 80.5,170.0 81.6,170.0 82.7,170.0 83.8,170.0 84.9,170.0 86.0,170.0 87.1,170.0 88.2,170.0 89.3,170.0 90.4,170.0 91.5,170.0 92.6,170.0 93.7,170.0 94.8,170.0 95.9,168.4 97.0,166.8 98.1,165.1 99.2,163.5 100.3,161.9 101.4,160.2 102.5,158.6 103.6,157.0 104.7,155.4 105.8,153.8 106.9,152.1 108.0,150.5 109.1,148.9 110.2,147.2 111.3,145.6 112.4,144.0 113.5,142.4 114.6,140.8 115.7,139.1 116.8,137.5 117.9,135.9 119.0,134.2 120.1,132.6 121.2,131.0 122.3,129.4 123.4,127.8 124.5,126.1 125.6,124.5 126.7,122.9 127.8,121.2 128.9,119.6 130.0,118.0 131.1,116.4 132.2,114.8 133.3,113.1 134.4,111.5 135.5,109.9 136.6,108.2 137.7,106.6 138.8,105.0 139.9,103.4 141.0,101.8 142.1,100.1 143.2,98.5 144.3,96.9 145.4,95.2 146.5,93.6 147.6,92.0 148.7,90.4 149.8,88.8 150.9,87.1 152.0,85.5 153.1,83.9 154.2,82.2 155.3,80.6 156.4,79.0 157.5,77.4 158.6,75.7 159.7,74.1 160.8,72.5 161.9,70.9 163.0,69.3 164.1,67.6 165.2,66.0 166.3,64.4 167.4,62.8 168.5,61.1 169.6,59.5 170.7,57.9 171.8,56.2 172.9,54.6 174.0,53.0 175.1,51.4 176.2,49.8 177.3,48.1 178.4,46.5 179.5,44.9 180.6,43.2 181.7,41.6 182.8,40.0 183.9,38.4 185.0,36.7 186.1,35.1 187.2,33.5 188.3,31.9 189.4,30.3 190.5,28.6 191.6,27.0 192.7,25.4 193.8,23.8 194.9,22.1 196.0,20.5 197.1,18.9 198.2,17.2 199.3,15.6 200.4,14.0 201.5,14.0 202.6,14.0 203.7,14.0 204.8,14.0 205.9,14.0 207.0,14.0 208.1,14.0 209.2,14.0 210.3,14.0 211.4,14.0 212.5,14.0 213.6,14.0 214.7,14.0 215.8,14.0 216.9,14.0 218.0,14.0 219.1,14.0 220.2,14.0 221.3,14.0 222.4,14.0 223.5,14.0 224.6,14.0 225.7,14.0 226.8,14.0 227.9,14.0 229.0,14.0 230.1,14.0 231.2,14.0 232.3,14.0 233.4,14.0 234.5,14.0 235.6,14.0 236.7,14.0 237.8,14.0 238.9,14.0 240.0,14.0 241.1,14.0 242.2,14.0 243.3,14.0 244.4,14.0 245.5,14.0 246.6,14.0 247.7,14.0 248.8,14.0 249.9,14.0 251.0,14.0 252.1,14.0 253.2,14.0 254.3,14.0 255.4,14.0 256.5,14.0 257.6,14.0 258.7,14.0 259.8,14.0 260.9,14.0 262.0,14.0 263.1,14.0 264.2,14.0 265.3,14.0 266.4,14.0 267.5,14.0 268.6,14.0 269.7,14.0 270.8,14.0 271.9,14.0 273.0,14.0 274.1,14.0 275.2,14.0 276.3,14.0 277.4,14.0 278.5,14.0 279.6,14.0 280.7,14.0 281.8,14.0 282.9,14.0 284.0,14.0 285.1,14.0 286.2,14.0 287.3,14.0 288.4,14.0 289.5,14.0 290.6,14.0 291.7,14.0 292.8,14.0 293.9,14.0 295.0,14.0 296.1,14.0 297.2,14.0 298.3,14.0 299.4,14.0 300.5,14.0 301.6,14.0 302.7,14.0 303.8,14.0 304.9,14.0 306.0,14.0" class="curve-line"/>
+
+
+</svg>

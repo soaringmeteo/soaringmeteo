@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" role="img" aria-labelledby="densTitle">
+<style>
+.box { fill: #ffffff; stroke: #d9e0e7; stroke-width: 1.5; }
+.box-alt { fill: #f1f5f9; stroke: #d9e0e7; stroke-width: 1.5; }
+.box-key { fill: #fdf0ee; stroke: #b42318; stroke-width: 1.5; }
+text { fill: #1f2933; font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+text.small { fill: #5b6875; font-size: 11.5px; }
+text.title { font-weight: 600; }
+.arrow { stroke: #5b6875; stroke-width: 1.6; fill: none; }
+.arrowhead { fill: #5b6875; }
+.lane { fill: none; stroke: #d9e0e7; stroke-dasharray: 4 4; }
+.flowline { fill: none; stroke: #d7261e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+.sample { fill: #d7261e; stroke: #ffffff; stroke-width: 1.5; }
+.sample-tip { fill: #ffffff; stroke: #d7261e; stroke-width: 2.5; }
+.vertex { fill: none; stroke: #1f2933; stroke-width: 1.8; }
+.tangent { stroke: #1f2933; stroke-width: 1.4; }
+.tick-link { stroke: #5b6875; stroke-width: 1; }
+.tangent.thick { stroke-width: 2; }
+.tangent.ghost { stroke: #5b6875; stroke-dasharray: 5 4; }
+.tangent-head { fill: #1f2933; }
+.wind { stroke: #00876a; stroke-width: 2.5; }
+.wind-head { fill: #00876a; }
+.dist { stroke: #5b6875; stroke-width: 1.5; stroke-dasharray: 3 4; }
+.cell { fill: #f1f5f9; stroke: #1f2933; stroke-width: 1.5; }
+.arc { fill: none; stroke: #1f2933; stroke-width: 1.4; }
+.label { font-style: italic; font-weight: 600; font-size: 16px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.scalebar { stroke: #1f2933; stroke-width: 1.5; }
+.seglabel { font-size: 11px; }
+.grid { stroke: #d9e0e7; stroke-width: 1; }
+.axis { stroke: #5b6875; stroke-width: 1; }
+.tick { fill: #5b6875; font-size: 11px; font-variant-numeric: tabular-nums; }
+.cutoff { stroke: #5b6875; stroke-width: 1; stroke-dasharray: 3 3; }
+.curve-line { fill: none; stroke: #2563c9; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.guide { stroke: #5b6875; stroke-width: 1; }
+.dot { fill: #2563c9; stroke: #ffffff; stroke-width: 2; }
+
+</style>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<title id="densTitle">Densification of flow line S48: original vertices, samples every 1.5 km or less, and the tangent stored with each sample</title>
+<defs><marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="tangent-head"/></marker></defs>
+<line x1="30" y1="396" x2="125.3" y2="396" class="scalebar"/>
+<line x1="30" y1="391" x2="30" y2="401" class="scalebar"/><line x1="125.3" y1="391" x2="125.3" y2="401" class="scalebar"/>
+<text x="77.7" y="387" text-anchor="middle" class="small">5 km</text>
+<polyline points="351.2,380.0 337.9,303.9 321.5,252.1 303.2,215.1 246.6,119.0 208.8,40.0" class="flowline"/>
+<line x1="351.2" y1="380.0" x2="362.0" y2="378.1" class="tick-link"/>
+<line x1="362.0" y1="378.1" x2="358.9" y2="360.4" class="tangent" marker-end="url(#tg)"/>
+<line x1="346.8" y1="354.6" x2="357.6" y2="352.8" class="tick-link"/>
+<line x1="357.6" y1="352.8" x2="354.5" y2="335.0" class="tangent" marker-end="url(#tg)"/>
+<line x1="342.4" y1="329.3" x2="353.2" y2="327.4" class="tick-link"/>
+<line x1="353.2" y1="327.4" x2="350.1" y2="309.7" class="tangent" marker-end="url(#tg)"/>
+<line x1="337.9" y1="303.9" x2="348.4" y2="300.6" class="tick-link"/>
+<line x1="348.4" y1="300.6" x2="343.0" y2="283.5" class="tangent" marker-end="url(#tg)"/>
+<line x1="329.7" y1="278.0" x2="340.2" y2="274.7" class="tick-link"/>
+<line x1="340.2" y1="274.7" x2="334.8" y2="257.5" class="tangent" marker-end="url(#tg)"/>
+<line x1="321.5" y1="252.1" x2="331.3" y2="247.2" class="tick-link"/>
+<line x1="331.3" y1="247.2" x2="323.4" y2="231.1" class="tangent" marker-end="url(#tg)"/>
+<line x1="312.3" y1="233.6" x2="322.2" y2="228.7" class="tick-link"/>
+<line x1="322.2" y1="228.7" x2="314.2" y2="212.5" class="tangent" marker-end="url(#tg)"/>
+<line x1="303.2" y1="215.1" x2="312.7" y2="209.5" class="tick-link"/>
+<line x1="312.7" y1="209.5" x2="303.5" y2="194.0" class="tangent" marker-end="url(#tg)"/>
+<line x1="289.1" y1="191.0" x2="298.5" y2="185.5" class="tick-link"/>
+<line x1="298.5" y1="185.5" x2="289.4" y2="169.9" class="tangent" marker-end="url(#tg)"/>
+<line x1="274.9" y1="167.0" x2="284.4" y2="161.4" class="tick-link"/>
+<line x1="284.4" y1="161.4" x2="275.3" y2="145.9" class="tangent" marker-end="url(#tg)"/>
+<line x1="260.8" y1="143.0" x2="270.2" y2="137.4" class="tick-link"/>
+<line x1="270.2" y1="137.4" x2="261.1" y2="121.9" class="tangent" marker-end="url(#tg)"/>
+<line x1="246.6" y1="119.0" x2="256.6" y2="114.3" class="tick-link"/>
+<line x1="256.6" y1="114.3" x2="248.8" y2="98.0" class="tangent" marker-end="url(#tg)"/>
+<line x1="237.2" y1="99.2" x2="247.1" y2="94.5" class="tick-link"/>
+<line x1="247.1" y1="94.5" x2="239.3" y2="78.3" class="tangent" marker-end="url(#tg)"/>
+<line x1="227.7" y1="79.5" x2="237.7" y2="74.8" class="tick-link"/>
+<line x1="237.7" y1="74.8" x2="229.9" y2="58.5" class="tangent" marker-end="url(#tg)"/>
+<line x1="218.3" y1="59.7" x2="228.2" y2="55.0" class="tick-link"/>
+<line x1="228.2" y1="55.0" x2="220.4" y2="38.8" class="tangent" marker-end="url(#tg)"/>
+<line x1="208.8" y1="40.0" x2="218.8" y2="35.3" class="tick-link"/>
+<line x1="218.8" y1="35.3" x2="211.0" y2="19.0" class="tangent" marker-end="url(#tg)"/>
+<circle cx="351.2" cy="380.0" r="3.6" class="sample"><title>sample: 46.9982 N, 8.8629 E, tangent (-0.17 E, 0.99 N)</title></circle>
+<circle cx="346.8" cy="354.6" r="3.6" class="sample"><title>sample: 47.0102 N, 8.8599 E, tangent (-0.17 E, 0.99 N)</title></circle>
+<circle cx="342.4" cy="329.3" r="3.6" class="sample"><title>sample: 47.0222 N, 8.8568 E, tangent (-0.17 E, 0.99 N)</title></circle>
+<circle cx="337.9" cy="303.9" r="3.6" class="sample"><title>sample: 47.0341 N, 8.8538 E, tangent (-0.30 E, 0.95 N)</title></circle>
+<circle cx="329.7" cy="278.0" r="3.6" class="sample"><title>sample: 47.0464 N, 8.8481 E, tangent (-0.30 E, 0.95 N)</title></circle>
+<circle cx="321.5" cy="252.1" r="3.6" class="sample"><title>sample: 47.0586 N, 8.8424 E, tangent (-0.44 E, 0.90 N)</title></circle>
+<circle cx="312.3" cy="233.6" r="3.6" class="sample"><title>sample: 47.0673 N, 8.8360 E, tangent (-0.44 E, 0.90 N)</title></circle>
+<circle cx="303.2" cy="215.1" r="3.6" class="sample"><title>sample: 47.0761 N, 8.8297 E, tangent (-0.51 E, 0.86 N)</title></circle>
+<circle cx="289.1" cy="191.0" r="3.6" class="sample"><title>sample: 47.0874 N, 8.8199 E, tangent (-0.51 E, 0.86 N)</title></circle>
+<circle cx="274.9" cy="167.0" r="3.6" class="sample"><title>sample: 47.0987 N, 8.8101 E, tangent (-0.51 E, 0.86 N)</title></circle>
+<circle cx="260.8" cy="143.0" r="3.6" class="sample"><title>sample: 47.1101 N, 8.8003 E, tangent (-0.51 E, 0.86 N)</title></circle>
+<circle cx="246.6" cy="119.0" r="3.6" class="sample"><title>sample: 47.1214 N, 8.7905 E, tangent (-0.43 E, 0.90 N)</title></circle>
+<circle cx="237.2" cy="99.2" r="3.6" class="sample"><title>sample: 47.1307 N, 8.7840 E, tangent (-0.43 E, 0.90 N)</title></circle>
+<circle cx="227.7" cy="79.5" r="3.6" class="sample"><title>sample: 47.1400 N, 8.7774 E, tangent (-0.43 E, 0.90 N)</title></circle>
+<circle cx="218.3" cy="59.7" r="3.6" class="sample"><title>sample: 47.1493 N, 8.7709 E, tangent (-0.43 E, 0.90 N)</title></circle>
+<circle cx="208.8" cy="40.0" r="5" class="sample-tip"><title>arrow-tip sample: 47.1587 N, 8.7643 E, tangent (-0.43 E, 0.90 N)</title></circle>
+<rect x="345.2" y="374.0" width="12" height="12" class="vertex"/>
+<text x="362.2" y="384.0" class="small">v0</text>
+<rect x="331.9" y="297.9" width="12" height="12" class="vertex"/>
+<text x="348.9" y="307.9" class="small">v1</text>
+<rect x="315.5" y="246.1" width="12" height="12" class="vertex"/>
+<text x="332.5" y="256.1" class="small">v2</text>
+<rect x="297.2" y="209.1" width="12" height="12" class="vertex"/>
+<text x="314.2" y="219.1" class="small">v3</text>
+<rect x="240.6" y="113.0" width="12" height="12" class="vertex"/>
+<text x="257.6" y="123.0" class="small">v4</text>
+<rect x="202.8" y="34.0" width="12" height="12" class="vertex"/>
+<text x="219.8" y="44.0" class="small">v5</text>
+<text x="330.6" y="342.0" text-anchor="end" class="small seglabel">4.0 km → 3 × 1.35 km</text>
+<text x="315.7" y="278.0" text-anchor="end" class="small seglabel">2.9 km → 2 × 1.43 km</text>
+<text x="298.3" y="233.6" text-anchor="end" class="small seglabel">2.2 km → 2 × 1.08 km</text>
+<text x="260.9" y="167.0" text-anchor="end" class="small seglabel">5.8 km → 4 × 1.46 km</text>
+<text x="213.7" y="79.5" text-anchor="end" class="small seglabel">4.6 km → 4 × 1.15 km</text>
+<text x="580" y="40" class="title">S48, south foehn</text>
+<text x="580" y="58" class="small">Muotathal (8.1 km) → Einsiedeln (3.4 km)</text>
+<rect x="580" y="90" width="12" height="12" class="vertex"/>
+<text x="608" y="100">digitised vertex</text>
+<circle cx="586" cy="124" r="3.6" class="sample"/>
+<text x="608" y="128">sample (start of each piece)</text>
+<circle cx="586" cy="152" r="5" class="sample-tip"/>
+<text x="608" y="156">extra sample at the arrow tip</text>
+<line x1="578" y1="180" x2="598" y2="180" class="tangent" marker-end="url(#tg)"/>
+<text x="608" y="184">unit tangent of the sample</text>
+<text x="580" y="224" class="small">6 vertices, 5 segments</text>
+<text x="580" y="242" class="small">16 samples (incl. the tip)</text>
+<text x="580" y="260" class="small">North is up; tangents of one segment are equal</text>
+</svg>

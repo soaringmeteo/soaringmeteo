@@ -47,7 +47,7 @@ object Raster {
     targetDir: os.Path,
     hourOffset: Int,
     forecasts: IndexedSeq[IndexedSeq[Forecast]],
-    rasters: List[Raster] = gfsRasters
+    rasters: List[Raster]
   ): Unit = {
     logger.debug(s"Generating images for hour offset n°${hourOffset}")
     for (raster <- rasters) {
@@ -162,21 +162,18 @@ object Raster {
     ),
   )
 
-  // Colors must stay in sync with `frontend/src/layers/FoehnValleys.tsx`
+  // Colors must stay in sync with `frontend/src/layers/FoehnIndex.tsx`
   val wrfRasters: List[Raster] =
     gfsRasters :+ Raster(
-      "foehn-valley-similarity",
-      doubleData(_.valleyFoehn.fold(0.0)(_.index)),
+      "foehn-index",
+      intData(_.foehnIndex.getOrElse(0)),
       ColorMap(
-        0.00 -> 0x00000000,
-        0.15 -> 0x00000000,
-        0.20 -> 0xedf8fbff,
-        0.35 -> 0xb2e2e2ff,
-        0.50 -> 0x66c2a4ff,
-        0.65 -> 0x2ca25fff,
-        0.80 -> 0x006d2cff,
-        1.00 -> 0x00441bff
-      ).withFallbackColor(0x00441bff),
+        20  -> 0x00000000,
+        40  -> 0xfcae91ff,
+        60  -> 0xfb6a4aff,
+        80  -> 0xde2d26ff,
+        100 -> 0xa50f15ff
+      ).withFallbackColor(0xa50f15ff),
       RgbaPngEncoding
     )
 

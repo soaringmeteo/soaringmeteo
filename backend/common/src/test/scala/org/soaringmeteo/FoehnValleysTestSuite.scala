@@ -70,9 +70,9 @@ object FoehnValleysTestSuite extends BasicTestSuite {
     val json = FoehnValleys.toJson(IndexedSeq(IndexedSeq(
       ValleyScore("S18", Direction.South, similarity = 0.8, index = 0.6, pressureDifference = 4.5)
     )))
-    assert(json.hcursor.get[String]("version").contains(FoehnValleys.version))
     val valley = json.hcursor.downField("valleys").downArray
     assert(valley.get[String]("id").contains("S18"))
+    assert(valley.get[String]("foehn").contains("south"))
     assert(valley.downField("hours").downArray.get[Int]("s").contains(800))
     assert(valley.downField("hours").downArray.get[Int]("i").contains(600))
     assert(valley.downField("hours").downArray.get[Int]("dp").contains(45))
@@ -109,9 +109,9 @@ object FoehnValleysTestSuite extends BasicTestSuite {
     assert(scores.forall(score => math.abs(score.pressureDifference - 6.0) < 1e-9))
     assert(south.forall(score => math.abs(score.index - score.similarity) < 1e-9))
     assert(scores.filter(_.direction == Direction.North).forall(_.index == 0))
-    val cells = result.forecastsByHour.head.flatten.flatMap(_.valleyFoehn)
-    assert(cells.exists(_.index > 0))
-    assert(cells.filter(_.direction.contains(Direction.South)).forall(cell => math.abs(cell.index - cell.similarity) < 1e-9))
+    val cells = result.forecastsByHour.head.flatten.flatMap(_.foehnIndex)
+    assert(cells.exists(_ > 0))
+    assert(cells.forall(index => index >= 0 && index <= 100))
   }
 
   test("a north-to-south pressure difference zeroes the index of south foehn lines") {
@@ -119,7 +119,8 @@ object FoehnValleysTestSuite extends BasicTestSuite {
     val south = result.valleyScoresByHour.head.filter(_.direction == Direction.South)
     assert(south.exists(_.similarity > 0))
     assert(south.forall(_.index == 0))
-    assert(result.forecastsByHour.head.flatten.flatMap(_.valleyFoehn).filter(_.direction.contains(Direction.South)).forall(_.index == 0))
+    // The wind blows northward, so north foehn lines do not match either
+    assert(result.forecastsByHour.head.flatten.flatMap(_.foehnIndex).forall(_ == 0))
   }
 
   test("a weak pressure difference reduces the index") {
@@ -132,7 +133,7 @@ object FoehnValleysTestSuite extends BasicTestSuite {
     val scores = result.valleyScoresByHour.head
     assert(scores.forall(_.pressureDifference.isNaN))
     assert(scores.forall(_.index == 0))
-    assert(result.forecastsByHour.head.flatten.flatMap(_.valleyFoehn).forall(_.index == 0))
+    assert(result.forecastsByHour.head.flatten.flatMap(_.foehnIndex).forall(_ == 0))
   }
 
 }

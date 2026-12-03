@@ -40,7 +40,7 @@ case class Forecast(
   winds: Winds, // wind value at some specific elevation levels
   xcFlyingPotential: Int,
   soaringLayerDepth: Length, // m (AGL)
-  valleyFoehn: Option[FoehnValleys.Diagnostics] = None // WRF only
+  foehnIndex: Option[Int] = None // Between 0 and 100, WRF only
 )
 
 /**

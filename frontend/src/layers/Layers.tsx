@@ -5,7 +5,7 @@ import { soaringLayerTopWindLayer, boundaryLayerWindLayer, surfaceWindLayer, _30
 import { xcFlyingPotentialLayer } from "./ThQ";
 import { Layer } from "./Layer";
 import { cumuliDepthLayer } from "./CumuliDepth";
-import { foehnValleySimilarityLayer } from "./FoehnValleys";
+import { foehnIndexLayer } from "./FoehnIndex";
 
 const layersByKey: Map<string, Layer> =
   new Map(
@@ -22,7 +22,7 @@ const layersByKey: Map<string, Layer> =
       _4000MAMSLWindLayer,
       boundaryLayerWindLayer,
       soaringLayerTopWindLayer,
-      foehnValleySimilarityLayer
+      foehnIndexLayer
     ].map(layer => [layer.key, layer])
   );
 

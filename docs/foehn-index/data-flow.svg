@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="flowTitle">
+<style>
+.box { fill: #ffffff; stroke: #d9e0e7; stroke-width: 1.5; }
+.box-alt { fill: #f1f5f9; stroke: #d9e0e7; stroke-width: 1.5; }
+.box-key { fill: #fdf0ee; stroke: #b42318; stroke-width: 1.5; }
+text { fill: #1f2933; font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+text.small { fill: #5b6875; font-size: 11.5px; }
+text.title { font-weight: 600; }
+.arrow { stroke: #5b6875; stroke-width: 1.6; fill: none; }
+.arrowhead { fill: #5b6875; }
+.lane { fill: none; stroke: #d9e0e7; stroke-dasharray: 4 4; }
+.flowline { fill: none; stroke: #d7261e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+.sample { fill: #d7261e; stroke: #ffffff; stroke-width: 1.5; }
+.sample-tip { fill: #ffffff; stroke: #d7261e; stroke-width: 2.5; }
+.vertex { fill: none; stroke: #1f2933; stroke-width: 1.8; }
+.tangent { stroke: #1f2933; stroke-width: 1.4; }
+.tick-link { stroke: #5b6875; stroke-width: 1; }
+.tangent.thick { stroke-width: 2; }
+.tangent.ghost { stroke: #5b6875; stroke-dasharray: 5 4; }
+.tangent-head { fill: #1f2933; }
+.wind { stroke: #00876a; stroke-width: 2.5; }
+.wind-head { fill: #00876a; }
+.dist { stroke: #5b6875; stroke-width: 1.5; stroke-dasharray: 3 4; }
+.cell { fill: #f1f5f9; stroke: #1f2933; stroke-width: 1.5; }
+.arc { fill: none; stroke: #1f2933; stroke-width: 1.4; }
+.label { font-style: italic; font-weight: 600; font-size: 16px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.scalebar { stroke: #1f2933; stroke-width: 1.5; }
+.seglabel { font-size: 11px; }
+.grid { stroke: #d9e0e7; stroke-width: 1; }
+.axis { stroke: #5b6875; stroke-width: 1; }
+.tick { fill: #5b6875; font-size: 11px; font-variant-numeric: tabular-nums; }
+.cutoff { stroke: #5b6875; stroke-width: 1; stroke-dasharray: 3 3; }
+.curve-line { fill: none; stroke: #2563c9; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.guide { stroke: #5b6875; stroke-width: 1; }
+.dot { fill: #2563c9; stroke: #ffffff; stroke-width: 2; }
+
+</style>
+<rect x="0" y="0" width="900" height="560" fill="#ffffff"/>
+  <title id="flowTitle">Data flow from WRF NetCDF and the flow-line GeoJSON through the backend to the frontend map</title>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="arrowhead"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="22" class="small">INPUTS</text>
+  <rect x="20" y="32" width="250" height="62" rx="8" class="box-alt"/>
+  <text x="34" y="56" class="title">WRF output (NetCDF)</text>
+  <text x="34" y="76" class="small">10 m wind (U10/V10), MSLP, lat/lon</text>
+
+  <rect x="630" y="32" width="250" height="62" rx="8" class="box-alt"/>
+  <text x="644" y="56" class="title">foehn-valleys.geojson</text>
+  <text x="644" y="76" class="small">83 LineStrings: id, foehn, style</text>
+
+  <line x1="10" y1="110" x2="890" y2="110" class="lane"/>
+  <text x="20" y="130" class="small">BACKEND (Scala, wrf pipeline, per input file)</text>
+
+  <rect x="20" y="142" width="250" height="56" rx="8" class="box"/>
+  <text x="34" y="166" class="title">NetCdf.read</text>
+  <text x="34" y="185" class="small">Forecast grid [hour][x][y]</text>
+
+  <rect x="630" y="142" width="250" height="56" rx="8" class="box"/>
+  <text x="644" y="166" class="title">loadValleys + densify</text>
+  <text x="644" y="185" class="small">samples every 1.5 km with tangent</text>
+
+  <rect x="210" y="226" width="480" height="118" rx="8" class="box-key"/>
+  <text x="226" y="250" class="title">FoehnValleys.diagnose</text>
+  <text x="226" y="272" class="small">1. pressureDifferences: MSLP Lugano − Zurich, per hour</text>
+  <text x="226" y="291" class="small">2. nearest south/north line sample per grid cell (≤ 5 km)</text>
+  <text x="226" y="310" class="small">3. grid-point gated index (0–100) → Forecast.foehnIndex</text>
+  <text x="226" y="329" class="small">4. per-valley mean similarity and gated index per hour</text>
+
+  <path d="M145 94 V142" class="arrow" marker-end="url(#ah)"/>
+  <path d="M755 94 V142" class="arrow" marker-end="url(#ah)"/>
+  <path d="M145 198 V258 H210" class="arrow" marker-end="url(#ah)"/>
+  <path d="M755 198 V258 H690" class="arrow" marker-end="url(#ah)"/>
+
+  <rect x="20" y="372" width="270" height="62" rx="8" class="box"/>
+  <text x="34" y="396" class="title">Raster.wrfRasters</text>
+  <text x="34" y="416" class="small">foehn-index/&lt;hour&gt;.png</text>
+
+  <rect x="315" y="372" width="270" height="62" rx="8" class="box"/>
+  <text x="329" y="396" class="title">LocationForecasts</text>
+  <text x="329" y="416" class="small">locations/*.json: "f" per hour</text>
+
+  <rect x="610" y="372" width="270" height="62" rx="8" class="box"/>
+  <text x="624" y="396" class="title">FoehnValleys.toJson</text>
+  <text x="624" y="416" class="small">foehn-valleys.json (all hours)</text>
+
+  <path d="M330 344 V358 H155 V372" class="arrow" marker-end="url(#ah)"/>
+  <path d="M450 344 V372" class="arrow" marker-end="url(#ah)"/>
+  <path d="M570 344 V358 H745 V372" class="arrow" marker-end="url(#ah)"/>
+
+  <line x1="10" y1="452" x2="890" y2="452" class="lane"/>
+  <text x="20" y="472" class="small">FRONTEND (SolidJS + OpenLayers)</text>
+
+  <rect x="20" y="484" width="270" height="62" rx="8" class="box"/>
+  <text x="34" y="508" class="title">Primary raster layer</text>
+  <text x="34" y="528" class="small">"Foehn (experimental)"</text>
+
+  <rect x="315" y="484" width="270" height="62" rx="8" class="box"/>
+  <text x="329" y="508" class="title">Location popup</text>
+  <text x="329" y="528" class="small">foehn index</text>
+
+  <rect x="610" y="484" width="270" height="62" rx="8" class="box"/>
+  <text x="624" y="508" class="title">Flow-line overlay</text>
+  <text x="624" y="528" class="small">GeoJSON styled by valley index</text>
+
+  <path d="M155 434 V484" class="arrow" marker-end="url(#ah)"/>
+  <path d="M450 434 V484" class="arrow" marker-end="url(#ah)"/>
+  <path d="M745 434 V484" class="arrow" marker-end="url(#ah)"/>
+</svg>

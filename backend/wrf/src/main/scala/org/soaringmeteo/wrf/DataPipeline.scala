@@ -60,7 +60,7 @@ object DataPipeline {
 
   // Separate method so that the grid without diagnostics can be garbage collected
   private def withFoehnValleys(result: NetCdf.Result): (NetCdf.Result, IndexedSeq[IndexedSeq[FoehnValleys.ValleyScore]]) = {
-    logger.info("Computing foehn valley similarity")
+    logger.info("Computing foehn index")
     val valleys = FoehnValleys.diagnose(result.forecastsByHour, result.metadata.vectorTilesParameters.gridCoordinates)
     (result.copy(forecastsByHour = valleys.forecastsByHour), valleys.valleyScoresByHour)
   }

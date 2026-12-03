@@ -13,7 +13,7 @@ import {HelpButton} from './help/HelpButton';
 import {Localized, useI18n} from "./i18n";
 import {fetchGfsForecastRuns, fetchWrfForecastRuns} from "./data/ForecastMetadata";
 import {fetchFoehnValleys, foehnValleyScores} from "./data/FoehnValleys";
-import {foehnValleySimilarityLayer} from "./layers/FoehnValleys";
+import {foehnIndexLayer} from "./layers/FoehnIndex";
 import {wrfName} from "./data/Model";
 import {LocationDetails, SoundingDiagram} from "./LocationDetails";
 import {diagramsIndex} from "./styles/Styles";
@@ -40,10 +40,10 @@ const App = (props: {
     }
   });
 
-  // Foehn flow lines, styled by their score when the valley similarity layer is shown
+  // Foehn flow lines, styled by their score when the foehn index layer is shown
   const valleyScoresShown = (): boolean =>
     props.domain.state.foehnValleysShown && props.domain.state.primaryLayerEnabled &&
-    props.domain.state.primaryLayer.key === foehnValleySimilarityLayer.key && props.domain.state.model.name === wrfName;
+    props.domain.state.primaryLayer.key === foehnIndexLayer.key && props.domain.state.model.name === wrfName;
   const [foehnValleys] = createResource(
     () => valleyScoresShown() ? props.domain.state.forecastMetadata.urlOfFoehnValleys(props.domain.effectiveZone().id) : undefined,
     fetchFoehnValleys
@@ -59,7 +59,7 @@ const App = (props: {
 
   createEffect(() => {
     props.mapHooks.setSwitzerlandMaskVisible(
-      props.domain.state.primaryLayerEnabled && props.domain.state.primaryLayer.key === foehnValleySimilarityLayer.key &&
+      props.domain.state.primaryLayerEnabled && props.domain.state.primaryLayer.key === foehnIndexLayer.key &&
       props.domain.state.model.name === wrfName
     );
   });
