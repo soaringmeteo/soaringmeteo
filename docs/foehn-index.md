@@ -74,9 +74,7 @@ The source file is `frontend/src/data/foehn-valleys.geojson`, a `FeatureCollecti
 
 ### 3.1 How the file was produced
 
-The lines were digitised from a schematic map of the Swiss foehn valleys and then adjusted to the topography. Their positional accuracy is about 1–3 km.
-
-<!-- TODO: name the source map and the digitising tool/procedure. -->
+The lines were digitised from the schematic map of the Swiss foehn valleys published by MeteoSwiss on its [Foehn page](https://www.meteosuisse.admin.ch/meteo/meteo-et-climat-de-a-a-z/foehn.html), and then adjusted by hand to follow the valleys more closely. Their positional accuracy is about 1–3 km.
 
 ### 3.2 Viewing the lines on a map
 
