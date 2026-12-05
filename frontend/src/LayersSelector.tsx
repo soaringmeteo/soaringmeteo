@@ -16,6 +16,7 @@ import {
 import {cloudsRainLayer} from './layers/CloudsRain';
 import {thermalVelocityLayer} from './layers/ThermalVelocity';
 import {cumuliDepthLayer} from './layers/CumuliDepth';
+import {foehnIndexLayer} from './layers/FoehnIndex';
 import {showDate} from './shared';
 import {Checkbox, Radio, Select} from './styles/Forms';
 import {burgerBorderTopStyle, burgerPaddingStyle} from "./styles/Styles";
@@ -146,8 +147,19 @@ export const LayersSelector = (props: {
       {_4000MAMSLWindEl}
     </fieldset>;
 
+  const foehnValleysEl =
+    <div style={{ ...burgerPaddingStyle, ...burgerBorderTopStyle }}>
+      <Checkbox
+        label={ m().menuFoehnValleys() }
+        title={ m().menuFoehnValleysLegend() }
+        checked={ props.domain.state.foehnValleysShown }
+        onChange={ (value) => props.domain.showFoehnValleys(value) }
+      />
+    </div>;
+
   const cloudsRainEl = setupLayerBtn(cloudsRainLayer, 'primary-layer');
   const cumuliDepthEl = setupLayerBtn(cumuliDepthLayer, 'primary-layer');
+  const foehnIndexEl = setupLayerBtn(foehnIndexLayer, 'primary-layer');
 
   const primaryLayerEl =
     <fieldset style={ fieldsetPaddingStyle }>
@@ -164,12 +176,16 @@ export const LayersSelector = (props: {
       {thermalVelocityEl}
       {cloudsRainEl}
       {cumuliDepthEl}
+      <Show when={ props.domain.state.model.name === wrfName }>
+        {foehnIndexEl}
+      </Show>
     </fieldset>;
 
   return <>
     <div style={{ ...burgerPaddingStyle, ...burgerPaddingStyle, 'padding-bottom': 0 }}>{ m().menuDisplayOnMap() }</div>
     {primaryLayerEl}
     {windLayersEl}
+    {foehnValleysEl}
     {selectForecastEl}
   </>
 };

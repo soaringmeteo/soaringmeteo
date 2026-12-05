@@ -6,7 +6,7 @@ import geotrellis.vector.reproject.Reproject
 import org.slf4j.LoggerFactory
 import org.soaringmeteo.grib.Grib
 import org.soaringmeteo.out.VectorTiles
-import org.soaringmeteo.{AirData, ConvectiveClouds, Forecast, Point, Thermals, Wind, Winds, XCFlyingPotential}
+import org.soaringmeteo.{AirData, ConvectiveClouds, FoehnValleys, Forecast, Point, Thermals, Wind, Winds, XCFlyingPotential}
 import squants.energy.Grays
 import squants.motion.{MetersPerSecond, Pascals}
 import squants.radio.WattsPerSquareMeter
@@ -24,6 +24,7 @@ object NetCdf {
 
   case class Result(
     forecastsByHour: IndexedSeq[IndexedSeq[IndexedSeq[Forecast]]], // 3D matrix indexed by time, x-coordinate, and y-coordinate
+    foehnValleyScoresByHour: IndexedSeq[IndexedSeq[FoehnValleys.ValleyScore]],
     metadata: Metadata
   )
 
@@ -77,11 +78,20 @@ object NetCdf {
     val Array(timeSteps, zs, height, width) = grid4D.getShape
     // Assume cells are square in the projection
     val resolution = (xAxis.getMaxValue - xAxis.getMinValue) / (width - 1)
+    val vectorTiles = vectorTilesParameters(coordinateSystem, resolution, width, height)
 
-    val forecastsByHour =
-      for {
+    // Note: the forecasts (and the coordinates) are indexed by y from north to south, unlike the NetCDF variables
+    val foehnGrid = new FoehnValleys.Grid(
+      vectorTiles.gridCoordinates,
+      mslpAvailable = (x, y) => mslp.read(index3D.set(0, height - 1 - y, x)) > 0
+    )
+
+    val (forecastsByHour, foehnValleyScoresByHour) =
+      (for {
         t <- 0 until timeSteps
       } yield {
+        val foehnPressureDifference =
+          foehnGrid.pressureDifference((x, y) => mslp.read(index3D.set(t, height - 1 - y, x)))
         val time = timeAxis.getCalendarDate(t).pipe(date =>
           OffsetDateTime.of(
             date.getFieldValue(Field.Year),
@@ -94,7 +104,7 @@ object NetCdf {
             ZoneOffset.UTC
           )
         )
-        ArraySeq.tabulate(width) { x =>
+        val forecasts = ArraySeq.tabulate(width) { x =>
           for (y <- (height - 1) to 0 by -1) yield {
             index3D.set(t, y, x)
             val elevation = Meters(hgt.read(index3D))
@@ -165,20 +175,24 @@ object NetCdf {
               isothermZero = None,
               winds, // Winds
               XCFlyingPotential(thermalVelocity, soaringLayerDepth, boundaryLayerWind),
-              soaringLayerDepth
+              soaringLayerDepth,
+              foehnIndex = foehnGrid.foehnIndex(x, height - 1 - y, surfaceWind, foehnPressureDifference)
             )
           }
         }
-      }
+        val foehnValleyScores = foehnGrid.valleyScores((x, y) => forecasts(x)(y).surfaceWind, foehnPressureDifference)
+        (forecasts, foehnValleyScores)
+      }).unzip
 
     Result(
       forecastsByHour,
+      foehnValleyScoresByHour,
       Metadata(
         latestHourOffset = forecastsByHour.size - 1, // Assume 1 hour time-steps
         width,
         height,
         (resolution * 1000, rasterExtent(coordinateSystem)),
-        vectorTilesParameters(coordinateSystem, resolution, width, height)
+        vectorTiles
       )
     )
   }

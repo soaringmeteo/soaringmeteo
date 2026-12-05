@@ -2,7 +2,7 @@ package org.soaringmeteo.wrf
 
 import cats.data.NonEmptyList
 import org.slf4j.LoggerFactory
-import org.soaringmeteo.InitDateString
+import org.soaringmeteo.{FoehnValleys, InitDateString}
 import org.soaringmeteo.out.{ForecastMetadata, JsonData, Raster, VectorTiles, deleteOldData, formatVersion, touchMarkerFile}
 
 import java.time.OffsetDateTime
@@ -54,6 +54,7 @@ object DataPipeline {
     val result = NetCdf.read(inputFile)
     generateRasterImagesAndVectorTiles(gridOutputDir, result)
     generateLocationForecasts(gridOutputDir, grid.outputPath, result)
+    os.write.over(gridOutputDir / "foehn-valleys.json", FoehnValleys.toJson(result.foehnValleyScoresByHour).noSpaces, createFolders = true)
     result.metadata
   }
 
@@ -64,7 +65,7 @@ object DataPipeline {
     logger.info(s"Generating raster images and vector tiles")
     val forecastsByHour = netCdfResult.forecastsByHour
     for ((forecasts, t) <- forecastsByHour.zipWithIndex) {
-      Raster.writeAllPngFiles(netCdfResult.metadata.width, netCdfResult.metadata.height, outputDir, t, forecasts)
+      Raster.writeAllPngFiles(netCdfResult.metadata.width, netCdfResult.metadata.height, outputDir, t, forecasts, Raster.wrfRasters)
       VectorTiles.writeAllVectorTiles(netCdfResult.metadata.vectorTilesParameters, outputDir, t, forecasts)
     }
   }

@@ -46,10 +46,11 @@ object Raster {
     height: Int,
     targetDir: os.Path,
     hourOffset: Int,
-    forecasts: IndexedSeq[IndexedSeq[Forecast]]
+    forecasts: IndexedSeq[IndexedSeq[Forecast]],
+    rasters: List[Raster]
   ): Unit = {
     logger.debug(s"Generating images for hour offset n°${hourOffset}")
-    for (raster <- gfsRasters) {
+    for (raster <- rasters) {
       val fileName = s"${hourOffset}.png" // e.g., "3.png", "6.png", etc.
       val path = targetDir / raster.path / fileName
       logger.trace(s"Generating image ${path}")
@@ -160,6 +161,21 @@ object Raster {
       RgbaPngEncoding
     ),
   )
+
+  // Colors must stay in sync with `frontend/src/layers/FoehnIndex.tsx`
+  val wrfRasters: List[Raster] =
+    gfsRasters :+ Raster(
+      "foehn-index",
+      intData(_.foehnIndex.getOrElse(0)),
+      ColorMap(
+        20  -> 0x00000000,
+        40  -> 0xfcae91ff,
+        60  -> 0xfb6a4aff,
+        80  -> 0xde2d26ff,
+        100 -> 0xa50f15ff
+      ).withFallbackColor(0xa50f15ff),
+      RgbaPngEncoding
+    )
 
   /** Abstract over the type of data extracted from the forecast */
   trait DataExtractor {
