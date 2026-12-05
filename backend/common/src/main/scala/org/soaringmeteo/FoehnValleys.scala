@@ -74,12 +74,7 @@ object FoehnValleys {
     direction: Direction,
     similarity: Double,
     index: Double,
-    pressureDifference: Double // hPa, mean over the line (NaN if unavailable)
-  )
-
-  case class Result(
-    forecastsByHour: IndexedSeq[IndexedSeq[IndexedSeq[Forecast]]],
-    valleyScoresByHour: IndexedSeq[IndexedSeq[ValleyScore]]
+    pressureDifference: Double // hPa, MSLP(Lugano) − MSLP(Zurich) (NaN if unavailable)
   )
 
   private[soaringmeteo] case class NearestSample(distanceKm: Double, sample: Sample)
@@ -87,125 +82,109 @@ object FoehnValleys {
   private case class GridCell(x: Int, y: Int, latitude: Double, longitude: Double)
 
   /**
-   * Fill `Forecast.foehnIndex` for every point of every time step, and compute the score
-   * of each foehn valley at every time step.
+   * Foehn diagnostics over a model grid. The geometry (nearest flow lines of each grid
+   * point, grid points of each flow line, pressure reference points) is computed once,
+   * then the index is evaluated hour by hour while the forecasts are built, so that the
+   * grid of forecasts does not have to be copied.
    *
-   * @param forecastsByHour Grids indexed by time, x (west → east), and y (north → south)
-   * @param coordinates     Latitude/longitude of each grid point, indexed by x and y like the forecasts
+   * @param coordinates   Latitude/longitude of each grid point, indexed by x (west → east)
+   *                      and y (north → south) like the forecasts
+   * @param mslpAvailable Whether the MSLP is available at a grid point (the WRF
+   *                      post-processing writes 0 above about 800 m)
    */
-  def diagnose(
-    forecastsByHour: IndexedSeq[IndexedSeq[IndexedSeq[Forecast]]],
-    coordinates: IndexedSeq[IndexedSeq[Point]]
-  ): Result = {
-    val width = coordinates.size
-    val height = coordinates.head.size
-    val lats = coordinates.map(_.map(_.latitude.doubleValue))
-    val lons = coordinates.map(_.map(_.longitude.doubleValue))
-    val referenceLatitude =
+  class Grid(coordinates: IndexedSeq[IndexedSeq[Point]], mslpAvailable: (Int, Int) => Boolean) {
+
+    private val width = coordinates.size
+    private val height = coordinates.headOption.fold(0)(_.size)
+    private val lats = coordinates.map(_.map(_.latitude.doubleValue))
+    private val lons = coordinates.map(_.map(_.longitude.doubleValue))
+    private val referenceLatitude =
       if (width == 0 || height == 0) 46.0
       else lats.iterator.flatten.sum / (width * height)
 
-    val sampleIndex = new GeoBucketIndex(allSamples, (sample: Sample) => (sample.latitude, sample.longitude))
-    val templates: Array[Array[CellTemplates]] =
+    private val templates: Array[Array[CellTemplates]] = {
+      val sampleIndex = new GeoBucketIndex(allSamples, (sample: Sample) => (sample.latitude, sample.longitude))
       Array.tabulate(width) { x =>
         Array.tabulate(height) { y =>
           nearestTemplates(lats(x)(y), lons(x)(y), referenceLatitude, sampleIndex)
         }
       }
-
-    val cells =
-      for {
-        x <- 0 until width
-        y <- 0 until height
-      } yield GridCell(x, y, lats(x)(y), lons(x)(y))
-    val gridIndex = new GeoBucketIndex(cells, (cell: GridCell) => (cell.latitude, cell.longitude))
+    }
 
     // Valleys with at least one sample inside (or close to) the domain are exposed to the frontend.
-    val scoredValleys =
+    private val scoredValleys: IndexedSeq[(Valley, IndexedSeq[Option[(Int, Int)]])] = {
+      val cells =
+        for {
+          x <- 0 until width
+          y <- 0 until height
+        } yield GridCell(x, y, lats(x)(y), lons(x)(y))
+      val gridIndex = new GeoBucketIndex(cells, (cell: GridCell) => (cell.latitude, cell.longitude))
       valleys.flatMap { valley =>
         val cellsBySample = valley.samples.map(sample => nearestGridCell(sample, referenceLatitude, gridIndex))
         if (cellsBySample.exists(_.nonEmpty)) Some((valley, cellsBySample)) else None
       }
+    }
 
-    val pressureDifferencesByHour = pressureDifferences(forecastsByHour, lats, lons)
+    private val stationPoints: Option[(Seq[(Int, Int)], Seq[(Int, Int)])] =
+      for {
+        south <- pointsAround(lugano, lats, lons, mslpAvailable)
+        north <- pointsAround(zurich, lats, lons, mslpAvailable)
+      } yield (south, north)
 
-    val forecastsWithIndex =
-      forecastsByHour.zip(pressureDifferencesByHour).map { case (forecasts, pressureDifferences) =>
-        ArraySeq.tabulate(width) { x =>
-          ArraySeq.tabulate(height) { y =>
-            val forecast = forecasts(x)(y)
-            val pressureDifference = pressureDifferences(x)(y)
-            chooseTemplate(templates(x)(y), pressureDifference) match {
-              case None =>
-                forecast
-              case Some(nearest) =>
-                val similarity = similarityAt(forecast, nearest.sample)
-                val index = pressureGatedIndex(similarity, nearest.sample.direction, pressureDifference)
-                forecast.copy(foehnIndex = Some((index * 100).round.toInt))
-            }
-          }
-        }
+    /**
+     * MSLP(Lugano) − MSLP(Zurich) in hPa at one hour (NaN if unavailable).
+     *
+     * @param mslpHPa MSLP at a grid point, in hPa
+     */
+    def pressureDifference(mslpHPa: (Int, Int) => Double): Double = {
+      def mean(points: Seq[(Int, Int)]): Double =
+        points.map { case (x, y) => mslpHPa(x, y) }.sum / points.size
+      stationPoints.fold(Double.NaN) { case (south, north) => mean(south) - mean(north) }
+    }
+
+    /** Foehn index (0–100) at a grid point, or `None` if the point is not within `corridorKm` of a flow line */
+    def foehnIndex(x: Int, y: Int, surfaceWind: Wind, pressureDifference: Double): Option[Int] = {
+      val cellTemplates = templates(x)(y)
+      chooseTemplate(cellTemplates.south, cellTemplates.north, pressureDifference).map { nearest =>
+        val similarity = similarityAt(surfaceWind, nearest.sample)
+        val index = pressureGatedIndex(similarity, nearest.sample.direction, pressureDifference)
+        (index * 100).round.toInt
+      }
+    }
+
+    /**
+     * Score of every valley of the domain at one hour.
+     *
+     * @param surfaceWind 10 m wind at a grid point
+     */
+    def valleyScores(surfaceWind: (Int, Int) => Wind, pressureDifference: Double): IndexedSeq[ValleyScore] =
+      scoredValleys.map { case (valley, cellsBySample) =>
+        scoreValley(valley, cellsBySample, surfaceWind, pressureDifference)
       }
 
-    val valleyScoresByHour =
-      forecastsByHour.zip(pressureDifferencesByHour).map { case (forecasts, pressureDifferences) =>
-        scoredValleys.map { case (valley, cellsBySample) =>
-          scoreValley(valley, cellsBySample, forecasts, pressureDifferences)
-        }
-      }
-
-    Result(forecastsWithIndex, valleyScoresByHour)
   }
 
   private def scoreValley(
     valley: Valley,
     cellsBySample: IndexedSeq[Option[(Int, Int)]],
-    forecasts: IndexedSeq[IndexedSeq[Forecast]],
-    pressureDifferences: IndexedSeq[IndexedSeq[Double]]
+    surfaceWind: (Int, Int) => Wind,
+    pressureDifference: Double
   ): ValleyScore = {
     var similaritySum = 0.0
     var sampleCount = 0
-    var pressureSum = 0.0
-    var pressureCount = 0
     var i = 0
     while (i < cellsBySample.size) {
       cellsBySample(i) match {
         case None =>
         case Some((x, y)) =>
-          similaritySum += similarityAt(forecasts(x)(y), valley.samples(i))
+          similaritySum += similarityAt(surfaceWind(x, y), valley.samples(i))
           sampleCount += 1
-          val pressureDifference = pressureDifferences(x)(y)
-          if (java.lang.Double.isFinite(pressureDifference)) {
-            pressureSum += pressureDifference
-            pressureCount += 1
-          }
       }
       i += 1
     }
     val similarity = if (sampleCount == 0) 0.0 else similaritySum / sampleCount
-    val meanPressureDifference = if (pressureCount == 0) Double.NaN else pressureSum / pressureCount
-    val index = pressureGatedIndex(similarity, valley.direction, meanPressureDifference)
-    ValleyScore(valley.id, valley.direction, similarity, index, meanPressureDifference)
-  }
-
-  /** MSLP(Lugano) − MSLP(Zurich) in hPa, for each grid point at each hour (NaN if unavailable) */
-  private def pressureDifferences(
-    forecastsByHour: IndexedSeq[IndexedSeq[IndexedSeq[Forecast]]],
-    lats: IndexedSeq[IndexedSeq[Double]],
-    lons: IndexedSeq[IndexedSeq[Double]]
-  ): IndexedSeq[IndexedSeq[IndexedSeq[Double]]] = {
-    // MSLP is zero-filled by the WRF post-processing above 800 m
-    val firstGrid = forecastsByHour.head
-    def points(station: (Double, Double)) =
-      pointsAround(station, lats, lons, (x, y) => firstGrid(x)(y).mslet.toPascals > 0)
-    val stationPoints = for (south <- points(lugano); north <- points(zurich)) yield (south, north)
-
-    forecastsByHour.map { forecasts =>
-      def meanMslp(points: Seq[(Int, Int)]): Double =
-        points.map { case (x, y) => forecasts(x)(y).mslet.toPascals / 100 }.sum / points.size
-      val difference = stationPoints.fold(Double.NaN) { case (south, north) => meanMslp(south) - meanMslp(north) }
-      lons.map(_.map(_ => difference))
-    }
+    val index = pressureGatedIndex(similarity, valley.direction, pressureDifference)
+    ValleyScore(valley.id, valley.direction, similarity, index, pressureDifference)
   }
 
   /** Grid points with `valid` data within 20 km of `station`, extending the search up to 150 km */
@@ -221,12 +200,11 @@ object FoehnValleys {
       for {
         x <- lats.indices
         y <- lats(x).indices
-        if valid(x, y)
-      } yield {
-        val dy = (lats(x)(y) - lat) * kmPerDegreeLatitude
-        val dx = (lons(x)(y) - lon) * kmPerDegreeLatitude * cosLat
-        ((x, y), math.hypot(dx, dy))
-      }
+        dy = (lats(x)(y) - lat) * kmPerDegreeLatitude
+        dx = (lons(x)(y) - lon) * kmPerDegreeLatitude * cosLat
+        d = math.hypot(dx, dy)
+        if d <= 150.0 && valid(x, y)
+      } yield ((x, y), d)
     LazyList.iterate(20.0)(_ + 10.0).takeWhile(_ <= 150.0)
       .map(radius => distances.collect { case (point, d) if d <= radius => point })
       .find(_.sizeIs >= 3)
@@ -257,9 +235,6 @@ object FoehnValleys {
       .minByOption(_._2)
       .filter(_._2 <= corridorKm)
       .map { case (cell, _) => (cell.x, cell.y) }
-
-  private def chooseTemplate(templates: CellTemplates, pressureDifference: Double): Option[NearestSample] =
-    chooseTemplate(templates.south, templates.north, pressureDifference)
 
   /**
    * Prefer the flow direction implied by the pressure difference, but still report the other
@@ -292,12 +267,8 @@ object FoehnValleys {
       similarity * pressureGate(pressureDifference)
     } else 0.0
 
-  private def similarityAt(forecast: Forecast, sample: Sample): Double =
-    windSimilarity(
-      sample,
-      forecast.surfaceWind.u.toMetersPerSecond,
-      forecast.surfaceWind.v.toMetersPerSecond
-    )
+  private def similarityAt(surfaceWind: Wind, sample: Sample): Double =
+    windSimilarity(sample, surfaceWind.u.toMetersPerSecond, surfaceWind.v.toMetersPerSecond)
 
   /** Wind-speed ramp times the gate on the angle between the wind and the flow line tangent */
   private[soaringmeteo] def windSimilarity(sample: Sample, u: Double, v: Double): Double = {

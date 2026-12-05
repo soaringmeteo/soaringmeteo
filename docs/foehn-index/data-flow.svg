@@ -58,18 +58,18 @@ text.title { font-weight: 600; }
 
   <rect x="20" y="142" width="250" height="56" rx="8" class="box"/>
   <text x="34" y="166" class="title">NetCdf.read</text>
-  <text x="34" y="185" class="small">Forecast grid [hour][x][y]</text>
+  <text x="34" y="185" class="small">Forecast grid [hour][x][y], hour by hour</text>
 
   <rect x="630" y="142" width="250" height="56" rx="8" class="box"/>
   <text x="644" y="166" class="title">loadValleys + densify</text>
   <text x="644" y="185" class="small">samples every 1.5 km with tangent</text>
 
   <rect x="210" y="226" width="480" height="118" rx="8" class="box-key"/>
-  <text x="226" y="250" class="title">FoehnValleys.diagnose</text>
-  <text x="226" y="272" class="small">1. pressureDifferences: MSLP Lugano − Zurich, per hour</text>
-  <text x="226" y="291" class="small">2. nearest south/north line sample per grid cell (≤ 5 km)</text>
-  <text x="226" y="310" class="small">3. grid-point gated index (0–100) → Forecast.foehnIndex</text>
-  <text x="226" y="329" class="small">4. per-valley mean similarity and gated index per hour</text>
+  <text x="226" y="250" class="title">FoehnValleys.Grid, queried by NetCdf.read</text>
+  <text x="226" y="272" class="small">1. once: nearest south/north line sample per grid cell (≤ 5 km)</text>
+  <text x="226" y="291" class="small">2. per hour: pressureDifference, MSLP Lugano − Zurich</text>
+  <text x="226" y="310" class="small">3. per cell: foehnIndex (0–100) → Forecast.foehnIndex</text>
+  <text x="226" y="329" class="small">4. per hour: valleyScores → NetCdf.Result</text>
 
   <path d="M145 94 V142" class="arrow" marker-end="url(#ah)"/>
   <path d="M755 94 V142" class="arrow" marker-end="url(#ah)"/>

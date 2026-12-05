@@ -51,18 +51,11 @@ object DataPipeline {
 
   private def processFile(inputFile: os.Path, grid: Grid, runTargetDir: os.Path): NetCdf.Metadata = {
     val gridOutputDir = runTargetDir / grid.outputPath
-    val (result, valleyScoresByHour) = withFoehnValleys(NetCdf.read(inputFile))
+    val result = NetCdf.read(inputFile)
     generateRasterImagesAndVectorTiles(gridOutputDir, result)
     generateLocationForecasts(gridOutputDir, grid.outputPath, result)
-    os.write.over(gridOutputDir / "foehn-valleys.json", FoehnValleys.toJson(valleyScoresByHour).noSpaces, createFolders = true)
+    os.write.over(gridOutputDir / "foehn-valleys.json", FoehnValleys.toJson(result.foehnValleyScoresByHour).noSpaces, createFolders = true)
     result.metadata
-  }
-
-  // Separate method so that the grid without diagnostics can be garbage collected
-  private def withFoehnValleys(result: NetCdf.Result): (NetCdf.Result, IndexedSeq[IndexedSeq[FoehnValleys.ValleyScore]]) = {
-    logger.info("Computing foehn index")
-    val valleys = FoehnValleys.diagnose(result.forecastsByHour, result.metadata.vectorTilesParameters.gridCoordinates)
-    (result.copy(forecastsByHour = valleys.forecastsByHour), valleys.valleyScoresByHour)
   }
 
   private def generateRasterImagesAndVectorTiles(

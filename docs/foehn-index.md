@@ -54,11 +54,10 @@ The backend and the frontend share a single GeoJSON file. The backend reads it f
 
 `wrf/DataPipeline.processFile` runs once per WRF input file (zone) and goes through these steps:
 
-1. `NetCdf.read` builds the forecast grid for all hours. This step is unchanged by the feature.
-2. `withFoehnValleys` calls `FoehnValleys.diagnose` with the grid and the latitude/longitude of each cell. It returns a copy of the grid in which every cell near a flow line has `foehnIndex` set, plus the per-valley scores. It is a separate method so that the original grid can be garbage-collected.
-3. `generateRasterImagesAndVectorTiles` writes the usual rasters plus `foehn-index`, because the WRF pipeline passes `Raster.wrfRasters`.
-4. `generateLocationForecasts` writes the per-location JSON, with an `f` field wherever `foehnIndex` is defined.
-5. `foehn-valleys.json` is written next to the other outputs of the zone.
+1. `NetCdf.read` builds the forecast grid for all hours. Before reading the hours, it creates a `FoehnValleys.Grid` from the latitude/longitude of each cell, which precomputes the geometry (nearest flow lines of each cell, cells of each flow line, pressure reference cells). Then, for each hour, it computes the pressure difference, sets `Forecast.foehnIndex` while building each `Forecast`, and computes the per-valley scores from the finished grid of that hour. The scores are returned in `NetCdf.Result.foehnValleyScoresByHour`. The index is computed while the grid is built, so the grid is never copied.
+2. `generateRasterImagesAndVectorTiles` writes the usual rasters plus `foehn-index`, because the WRF pipeline passes `Raster.wrfRasters`.
+3. `generateLocationForecasts` writes the per-location JSON, with an `f` field wherever `foehnIndex` is defined.
+4. `foehn-valleys.json` is written next to the other outputs of the zone.
 
 ## 3. Input: the foehn flow lines
 
@@ -117,10 +116,10 @@ Distances use a local flat-earth approximation: 111.2 km per degree of latitude,
 
 The gate uses the classic Swiss foehn pressure difference between Lugano (46.00° N, 8.96° E), south of the Alps, and Zurich (47.38° N, 8.57° E), north of them. The same value applies to every grid point.
 
-The calculation in `pressureDifferences` has two steps:
+The calculation in `FoehnValleys.Grid` has two steps:
 
 1. **Pick the cells around each reference point, once per run.** `pointsAround` collects the grid cells within 20 km of the point. If there are fewer than 3, the radius grows by 10 km at a time, up to 150 km. Only cells with MSLP > 0 in the first hour count, because the WRF post-processing writes 0 for MSLP above about 800 m. If no radius gives 3 cells, that point is unavailable.
-2. **Compute the difference for each hour.** `Δp = mean MSLP(Lugano cells) − mean MSLP(Zurich cells)`, in hPa, or `NaN` if either point is unavailable.
+2. **Compute the difference for each hour** (`pressureDifference`). `Δp = mean MSLP(Lugano cells) − mean MSLP(Zurich cells)`, in hPa, or `NaN` if either point is unavailable.
 
 A positive Δp means that the pressure is higher on the south side, which drives south foehn. A negative Δp drives north foehn.
 
@@ -179,8 +178,7 @@ The score of each flow line drives the line overlay on the map.
 2. **Score for each hour** (`scoreValley`):
    ```
    similarity = mean over the matched samples of ramp(|w|, 2, 6 m/s) × (1 − ramp(θ, 30°, 60°)) at their cell
-   meanΔp     = mean of the finite Δp values at those cells (NaN if none)
-   index      = pressureGatedIndex(similarity, direction of the line, meanΔp)
+   index      = pressureGatedIndex(similarity, direction of the line, Δp)
    ```
 
 Each sample is compared with the wind in its nearest cell.
@@ -295,7 +293,7 @@ All of these are constants in `FoehnValleys.scala`:
 - The gate zeroes a line whose direction contradicts Δp, and also zeroes it when Δp is NaN.
 - The JSON encoding of `foehn-valleys.json` uses per mille and tenths of hPa.
 
-**End-to-end tests of `diagnose`**, on a synthetic 15 × 33 grid over Lugano–Zurich (8.4–9.1° E, 45.9–47.5° N) with a uniform northward wind of 10 m/s:
+**End-to-end tests of `FoehnValleys.Grid`**, on a synthetic 15 × 33 grid over Lugano–Zurich (8.4–9.1° E, 45.9–47.5° N) with a uniform northward wind of 10 m/s:
 
 - MSLP of 1010 hPa in the south and 1004 hPa in the north: Δp is exactly +6 hPa, the index of south valleys equals their similarity, and north valleys get 0.
 - Reversed pressure: the index of south valleys is 0 while their similarity stays above 0, and every grid-point index is 0.
@@ -325,7 +323,8 @@ All of these are constants in `FoehnValleys.scala`:
 | `backend/common/.../Forecast.scala` | The `foehnIndex` field. |
 | `backend/common/.../LocationForecasts.scala` | The `f` field of the location JSON. |
 | `backend/common/.../out/Raster.scala` | `wrfRasters`, including `foehn-index`. |
-| `backend/wrf/.../DataPipeline.scala` | Calls `diagnose` and writes `foehn-valleys.json`. |
+| `backend/wrf/.../NetCdf.scala` | Creates the `FoehnValleys.Grid`, sets `Forecast.foehnIndex`, and returns the per-valley scores in `Result`. |
+| `backend/wrf/.../DataPipeline.scala` | Writes `foehn-valleys.json`. |
 | `backend/common/src/test/.../FoehnValleysTestSuite.scala` | Tests ([section 10](#10-tests)). |
 | `frontend/src/layers/FoehnIndex.tsx` | Layer definition: legend, popup, help. |
 | `frontend/src/data/FoehnValleys.ts` | Type, fetching and per-hour scores of `foehn-valleys.json`. |
