@@ -54,7 +54,8 @@ case class DetailedForecast(
   cin: SpecificEnergy,
   downwardShortWaveRadiationFlux: Irradiance,
   isothermZero: Option[Length],
-  winds: Winds
+  winds: Winds,
+  foehnIndex: Option[Int] // Between 0 and 100
 )
 
 object LocationForecasts {
@@ -85,7 +86,8 @@ object LocationForecasts {
             forecast.cin,
             forecast.downwardShortWaveRadiationFlux,
             forecast.isothermZero,
-            forecast.winds
+            forecast.winds,
+            forecast.foehnIndex
           )
       }
     LocationForecasts(
@@ -227,6 +229,8 @@ object LocationForecasts {
                         "v" -> Json.fromInt(wind.v.toKilometersPerHour.round.toInt)
                       )): _*
                     )
+                  ).deepMerge(
+                    forecast.foehnIndex.fold(Json.obj())(foehnIndex => Json.obj("f" -> Json.fromInt(foehnIndex)))
                     // TODO Irradiance, CIN, snow
                   )
                 }: _*

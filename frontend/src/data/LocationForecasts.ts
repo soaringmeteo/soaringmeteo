@@ -55,6 +55,7 @@ export class DetailedForecast {
   readonly isothermZero: number | undefined; // m
   readonly aboveGround: Array<AboveGround>; // Sorted by ascending elevation
   readonly winds: DetailedWinds;
+  readonly foehnIndex: number | undefined; // Between 0 and 100, WRF only
 
   constructor(data: DetailedForecastData, elevation: number) {
     this.time = new Date(data.t);
@@ -106,6 +107,8 @@ export class DetailedForecast {
       _3000MAMSL: data.w[3],
       _4000MAMSL: data.w[4]
     };
+
+    this.foehnIndex = data.f;
   }
 
   hourOffsetSinceFirstTimeStep(firstTimeStep: Date): number {
@@ -211,4 +214,5 @@ export type DetailedForecastData = {
   mslet: number, // hPa
   c: number // Between 0 and 100
   w: Array<{u: number, v: number}>
+  f?: number // Foehn index between 0 and 100, WRF only (absent outside the foehn valleys)
 }

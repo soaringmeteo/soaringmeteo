@@ -108,7 +108,7 @@ object DataPipeline {
         // `2021-01-08T12/america/wind-300m-agl/3.png`, etc.).
         // Each file contains the forecast for that parameter (soaring layer depth, wind, etc.) within the subgrid
         val subgridTargetDir = subgridTargetPath(runTargetDir, subgrid)
-        Raster.writeAllPngFiles(subgrid.width, subgrid.height, subgridTargetDir, hourOffset, forecasts)
+        Raster.writeAllPngFiles(subgrid.width, subgrid.height, subgridTargetDir, hourOffset, forecasts, Raster.gfsRasters)
         VectorTiles.writeAllVectorTiles(subgrid.vectorTilesParameters, subgridTargetDir, hourOffset, forecasts)
       }(generatingSubgridResults)
     }.tap(_.foreach(_ => subgridResultsReporter.notifyCompleted())(ExecutionContext.global))
