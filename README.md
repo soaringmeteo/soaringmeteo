@@ -39,7 +39,13 @@ Go to https://soaringmeteo.org/v2.
 
 # License
 
-[GPL-3.0-or-later]
+The source code is licensed under [GPL-3.0-or-later], unless otherwise specified.
+
+No trademark rights in the SoaringMeteo name, logos or official brand identifiers are granted by the software licence.
+
+See our [Brand and Trademark Policy](TRADEMARK.md).
+
+Third-party components remain subject to their respective licences.
 
 [GFS]: https://www.ncdc.noaa.gov/data-access/model-data/model-datasets/global-forcast-system-gfs
 [WRF]: https://www2.mmm.ucar.edu/wrf/users/
