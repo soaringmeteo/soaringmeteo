@@ -2,13 +2,19 @@
 
 SoaringMeteo is a free, community-driven meteorological service developed for the free-flight community.
 
-## Source code
+## Software and content licences
 
-The SoaringMeteo source code is made available under the GNU G>LP v3 licence, except where otherwise specified. The website is under the reative Commons Attribution-NonCommercial 4.0 International licence.
+The main SoaringMeteo source code is licensed under the GNU General Public License, version 3 or later ([GPL-3.0-or-later](COPYING)), unless otherwise specified.
+
+Original website publications are licensed under the [Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/), unless otherwise specified.
+
+Third-party components and datasets remain subject to their respective licences.
 
 ## Brand identity
 
-The SoaringMeteo name, logos and distinctive branding elements are excluded from the above two licences. All applicable rights are reserved.
+All applicable trademark rights in the SoaringMeteo name, official logos, application icons and associated brand identifiers are reserved.
+
+The software and content licences do not grant trademark rights in these brand identifiers.
 
 ## Permitted use
 
@@ -17,20 +23,31 @@ Third parties may:
 - Refer to SoaringMeteo by name for informational purposes.
 - Provide links to the official SoaringMeteo website.
 - Identify SoaringMeteo as the original source of software or content, in accordance with the applicable licence.
-- Promote the official SoaringMeteo service within the free-flight community.
+- Promote the official SoaringMeteo service.
+- Accurately describe their use of SoaringMeteo software without implying official affiliation or endorsement.
 
 ## Restricted use
 
-Without prior written permission from the SoaringMeteo project, third parties may not:
+Where permission is required under applicable law, third parties must obtain prior written consent to:
 
 - Use the SoaringMeteo name or logo as the identity of another website, application or service.
-- Distribute modified versions of the software under the SoaringMeteo brand.
-- Use the SoaringMeteo branding to promote commercial products or services.
-- Register confusingly similar domain names or trademarks.
+- Market modified versions of the software as official SoaringMeteo products.
+- Use SoaringMeteo branding to endorse unrelated products or services.
+- Register or use confusingly similar domain names or trademarks.
 - Imply an official affiliation, partnership, sponsorship or endorsement by SoaringMeteo.
 
-Independent implementations and forks must use their own distinct branding while respecting the attribution requirements of the source code licence.
+## Independent implementations and forks
+
+Independent implementations and forks are welcome under the applicable software licences.
+
+Independent services should adopt distinct branding and clearly identify themselves as independent from the official SoaringMeteo service, while retaining required copyright and attribution notices.
 
 Nothing in this policy restricts lawful references, statutory exceptions or rights already granted under applicable licences.
 
-Requests for permission should be addressed to the SoaringMeteo project team.
+## Contact
+
+Requests for brand usage permissions should be addressed to Club Soaringmeteo (CSM):
+
+[equipe@soaringmeteo.org](mailto:equipe@soaringmeteo.org)
+
+https://soaringmeteo.org/
