@@ -1,4 +1,4 @@
-# SoaringMeteo
+# Soaringmeteo
 
 https://soaringmeteo.org is a weather forecast website for soaring
 pilots.
@@ -10,7 +10,7 @@ the website.
 
 # Architecture
 
-On the one hand, SoaringMeteo produces weather forecast data
+On the one hand, Soaringmeteo produces weather forecast data
 relevant for soaring pilots. This data is produced either by
 extracting it from third-party sources such as [GFS], or by running
 the [WRF] model on our own servers.
@@ -39,7 +39,13 @@ Go to https://soaringmeteo.org/v2.
 
 # License
 
-[GPL-3.0-or-later]
+The source code is licensed under [GPL-3.0-or-later], unless otherwise specified.
+
+No trademark rights in the Soaringmeteo name, logos or official brand identifiers are granted by the software licence.
+
+See our [Brand and Trademark Policy](TRADEMARK.md).
+
+Third-party components remain subject to their respective licences.
 
 [GFS]: https://www.ncdc.noaa.gov/data-access/model-data/model-datasets/global-forcast-system-gfs
 [WRF]: https://www2.mmm.ucar.edu/wrf/users/
